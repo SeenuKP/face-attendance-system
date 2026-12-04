@@ -14,5 +14,5 @@ Node.js/Express backend + HTML/JS frontend. Attendance is marked from the live b
 4. IAM user needs: `rekognition:CreateCollection, DescribeCollection, IndexFaces, SearchFacesByImage, DeleteFaces`.
 5. `npm start` → open http://localhost:3000
 
-Pages: `/` (mark attendance), `/register.html`, `/admin.html` (default login admin / admin123 — change it).
+Pages: `/` (mark attendance), `/register.html`, `/admin.html` 
 
