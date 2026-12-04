@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mark Attendance</title><link rel="stylesheet" href="style.css"></head><body>
+<nav><b>FaceAttend</b><a href="/">Mark Attendance</a><a href="/register.html">Register Student</a><a href="/admin.html">Admin</a></nav>
+<main><div class="card"><h1>Mark Attendance</h1>
+<p class="mut">Look at the camera and press the button. Your face is matched using AWS Rekognition.</p>
+<video id="v" playsinline muted></video>
+<div class="row"><button id="mark">Scan Face &amp; Mark Attendance</button>
+<label class="mut"><input type="checkbox" id="auto" style="width:auto;margin:0 6px 0 0">Auto-scan every 5s</label></div>
+<div id="msg" class="msg"></div></div></main>
+<script src="app.js"></script>
+<script>
+const v=document.getElementById('v'),msg=document.getElementById('msg');let busy=false;
+startCamera(v);
+async function scan(){
+  if(busy||!v.videoWidth)return;busy=true;
+  try{const d=await api('/api/attendance/mark',{method:'POST',body:JSON.stringify({image:snap(v)})});
+    show(msg,d.message+(d.confidence?' ('+Number(d.confidence).toFixed(1)+'% match)':''),d.status==='marked');}
+  catch(e){show(msg,e.message,false);}busy=false;
+}
+document.getElementById('mark').onclick=scan;
+setInterval(()=>{if(document.getElementById('auto').checked)scan();},5000);
+</script></body></html>

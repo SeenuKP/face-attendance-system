@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Register Student</title><link rel="stylesheet" href="style.css"></head><body>
+<nav><b>FaceAttend</b><a href="/">Mark Attendance</a><a href="/register.html">Register Student</a><a href="/admin.html">Admin</a></nav>
+<main><div class="card"><h1>Student Registration</h1>
+<label>Student ID</label><input id="sid" placeholder="e.g. CS2024001">
+<label>Full Name</label><input id="name">
+<label>Email</label><input id="email" type="email">
+<label>Department</label><input id="dept">
+<label>Face Photo</label>
+<video id="v" playsinline muted></video>
+<canvas id="pv" class="preview" style="display:none"></canvas>
+<div class="row"><button class="sec" id="cap">Capture Photo</button><button id="reg">Register</button></div>
+<div id="msg" class="msg"></div></div></main>
+<script src="app.js"></script>
+<script>
+const v=document.getElementById('v'),pv=document.getElementById('pv'),msg=document.getElementById('msg');let img=null;
+startCamera(v);
+cap.onclick=()=>{img=snap(v);const i=new Image();i.onload=()=>{pv.width=i.width;pv.height=i.height;pv.getContext('2d').drawImage(i,0,0);pv.style.display='block';};i.src=img;};
+reg.onclick=async()=>{
+  if(!img)return show(msg,'Capture a photo first',false);
+  try{const d=await api('/api/students',{method:'POST',body:JSON.stringify({studentId:sid.value.trim(),name:name.value.trim(),email:email.value.trim(),department:dept.value.trim(),image:img})});
+    show(msg,d.message,true);img=null;pv.style.display='none';sid.value=name.value=email.value=dept.value='';}
+  catch(e){show(msg,e.message,false);}
+};
+</script></body></html>

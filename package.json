@@ -1,0 +1,12 @@
+{
+  "name": "face-attendance-system",
+  "version": "1.0.0",
+  "description": "Cloud-based attendance system using AWS Rekognition face recognition",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "@aws-sdk/client-rekognition": "^3.600.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}

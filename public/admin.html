@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin</title><link rel="stylesheet" href="style.css"></head><body>
+<nav><b>FaceAttend</b><a href="/">Mark Attendance</a><a href="/register.html">Register Student</a><a href="/admin.html">Admin</a></nav>
+<main>
+<div class="card" id="login"><h1>Admin Login</h1>
+<label>Username</label><input id="u" value="admin"><label>Password</label><input id="p" type="password">
+<button id="go">Login</button><div id="lmsg" class="msg"></div></div>
+
+<div id="panel" style="display:none">
+<div class="card"><div class="row"><h2 style="margin:0;margin-right:auto">Attendance</h2>
+<input type="date" id="date" style="width:auto;margin:0"><button class="sec" id="exp">Export CSV</button><button class="sec" id="out">Logout</button></div>
+<table><thead><tr><th>ID</th><th>Name</th><th>Dept</th><th>Date</th><th>Time</th><th>Match %</th></tr></thead><tbody id="att"></tbody></table></div>
+<div class="card"><h2>Registered Students</h2>
+<table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Dept</th><th></th></tr></thead><tbody id="stu"></tbody></table></div>
+</div></main>
+<script src="app.js"></script>
+<script>
+const $=id=>document.getElementById(id);$('date').value=new Date().toISOString().slice(0,10);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function load(){
+  const [a,s]=await Promise.all([api('/api/attendance?date='+$('date').value),api('/api/students')]);
+  $('att').innerHTML=a.map(r=>'<tr><td>'+esc(r.studentId)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.department)+'</td><td>'+r.date+'</td><td>'+r.time+'</td><td>'+r.confidence+'</td></tr>').join('')||'<tr><td colspan=6 class=mut>No records</td></tr>';
+  $('stu').innerHTML=s.map(r=>'<tr><td>'+esc(r.studentId)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.email)+'</td><td>'+esc(r.department)+'</td><td><button class="del" onclick="del(\''+esc(r.studentId)+'\')">Delete</button></td></tr>').join('')||'<tr><td colspan=5 class=mut>No students</td></tr>';
+}
+async function del(id){if(confirm('Delete '+id+'?')){await api('/api/students/'+encodeURIComponent(id),{method:'DELETE'});load();}}
+function enter(){$('login').style.display='none';$('panel').style.display='block';load();}
+$('go').onclick=async()=>{try{const d=await api('/api/admin/login',{method:'POST',body:JSON.stringify({username:$('u').value,password:$('p').value})});sessionStorage.setItem('token',d.token);enter();}catch(e){show($('lmsg'),e.message,false);}};
+$('date').onchange=load;
+$('exp').onclick=()=>location.href='/api/attendance/export.csv?date='+$('date').value+'&token='+sessionStorage.getItem('token');
+$('out').onclick=()=>{sessionStorage.removeItem('token');location.reload();};
+if(sessionStorage.getItem('token'))load().then(enter).catch(()=>sessionStorage.removeItem('token'));
+</script></body></html>
