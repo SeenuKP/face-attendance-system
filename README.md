@@ -16,8 +16,3 @@ Node.js/Express backend + HTML/JS frontend. Attendance is marked from the live b
 
 Pages: `/` (mark attendance), `/register.html`, `/admin.html` (default login admin / admin123 — change it).
 
-## Notes
-- Camera works only on `localhost` or HTTPS. For cloud deployment (EC2/Elastic Beanstalk), put it behind HTTPS.
-- `MOCK_MODE=true` lets you test the UI without AWS; it matches the latest registered student, so it is NOT real recognition.
-- Data is stored in `data/db.json`; swap for DynamoDB/RDS for production. Rekognition faces persist in the collection.
-- Admin auth is a simple in-memory token; use proper auth (e.g., Cognito) in production.
